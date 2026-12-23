@@ -36,16 +36,29 @@ impl Config {
                 .ok()
                 .and_then(|v| v.parse().ok())
                 .unwrap_or(12),
-            elo_white: env::var("ELO_WHITE")
-                .ok()
+            elo_white: get_cli_arg("--elo_white")
+                .or_else(|| env::var("ELO_WHITE").ok())
                 .and_then(|v| v.parse().ok())
-                .unwrap_or(1300),
-            elo_black: env::var("ELO_BLACK")
-                .ok()
+                .unwrap_or(1400),
+            elo_black: get_cli_arg("--elo_black")
+                .or_else(|| env::var("ELO_BLACK").ok())
                 .and_then(|v| v.parse().ok())
-                .unwrap_or(3100),
+                .unwrap_or(1400),
         }
     }
+}
+
+fn get_cli_arg(flag: &str) -> Option<String> {
+    let mut args = std::env::args().skip(1);
+    while let Some(arg) = args.next() {
+        if arg == flag {
+            return args.next(); // Handles: --key value
+        }
+        if let Some(val) = arg.strip_prefix(&format!("{flag}=")) {
+            return Some(val.to_string()); // Handles: --key=value
+        }
+    }
+    None
 }
 
 #[derive(Serialize)]

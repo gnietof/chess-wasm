@@ -9,7 +9,6 @@ struct Config {
     mqtt_host: String,
     mqtt_port: u16,
     mqtt_client_id: String,
-    // mqtt_topic_update: String,
     mqtt_prefix: String,
     chess_api_url: String,
     chess_depth: u8,
@@ -29,12 +28,10 @@ impl Config {
                 .unwrap_or(1883),
             mqtt_client_id: env::var("MQTT_CLIENT_ID")
                 .unwrap_or_else(|_| "wasm-chess-client".into()),
-            // mqtt_topic_update: env::var("MQTT_TOPIC_UPDATE")
-            //     .unwrap_or_else(|_| "chess/sensehat/update".into()),
             mqtt_prefix: env::var("MQTT_PREFIX")
-                .unwrap_or_else(|_| "chess/sensehat/update".into()),
+                .unwrap_or_else(|_| "chess/update".into()),
             chess_api_url: env::var("CHESS_API_URL")
-                .unwrap_or_else(|_| "http://127.0.0.1".into()),
+                .unwrap_or_else(|_| "http://127.0.0.1:8000/analyze".into()),
             chess_depth: env::var("CHESS_DEPTH")
                 .ok()
                 .and_then(|v| v.parse().ok())

@@ -69,10 +69,14 @@ struct AnalyzeResponse {
 }
 
 #[derive(Serialize)]
-struct HatUpdatePayload<'a> {
+struct UpdatePayload<'a> {
     fen: &'a str,
     best_move: &'a str,
     turn: &'a str,
+    is_game_over: bool,
+    is_draw: bool,
+    winner: Option<&'a str>,
+    game_over_reason: Option<&'a str>
 }
 
 #[wstd::main]
@@ -124,10 +128,14 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         current_turn = data.next_turn;
         current_fen = data.new_fen;
 
-        let payload = serde_json::to_vec(&HatUpdatePayload {
+        let payload = serde_json::to_vec(&UpdatePayload {
             fen: &current_fen,
             best_move: &data.best_move,
             turn: &current_turn,
+            is_game_over: data.is_game_over,
+            is_draw: data.is_draw,
+            winner: data.winner.as_deref(),
+            game_over_reason: data.game_over_reason.as_deref(),
         })?;
 
         mqtt.publish(&update_topic, &payload).await?;

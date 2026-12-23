@@ -62,6 +62,10 @@ struct AnalyzeResponse {
     evaluation_cp: i32,
     next_turn: String,
     new_fen: String,
+    is_game_over: bool,
+    is_draw: bool,
+    winner: Option<String>,
+    game_over_reason: Option<String>
 }
 
 #[derive(Serialize)]
@@ -127,6 +131,17 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         })?;
 
         mqtt.publish(&update_topic, &payload).await?;
+
+        if data.is_draw || data.is_game_over {
+            if let Some(reason)= &data.game_over_reason {
+                println!("Game Over ({})!",reason);
+            }
+            if let Some(winner)= &data.winner {
+                println!("Winner: {}",winner);
+            }
+            break;
+        }
+
     }
 
     Ok(())

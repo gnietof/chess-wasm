@@ -1,0 +1,2 @@
+[target.wasm32-wasip2]
+runner = "wasmtime run -S http -S inherit-network -S allow-ip-name-lookup --dir=."
